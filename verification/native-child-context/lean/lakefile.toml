@@ -1,0 +1,5 @@
+name = "NativeChildContext"
+defaultTargets = ["NativeChildContext"]
+
+[[lean_lib]]
+name = "NativeChildContext"
