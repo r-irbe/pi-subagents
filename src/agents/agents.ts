@@ -1,7 +1,3 @@
-/**
- * Agent discovery and configuration
- */
-
 import { execSync } from "node:child_process";
 import * as fs from "node:fs";
 import { parse as parseYaml } from "yaml";
@@ -10,10 +6,10 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createAtomicJsonWriter } from "../shared/atomic-json.ts";
 import { resolveSettingsWriteTarget, withSettingsFileLease } from "../shared/settings-file-lease.ts";
-import { RUNNER_LAUNCHER_NAME_PATTERN, RUNNER_LAUNCHER_NAME_RULE, type AcceptanceInput, type AcceptanceRole, type AgentRunnerConfig, type JsonSchemaObject, type OutputMode, type ToolBudgetConfig } from "../shared/types.ts";
+import { assertJsonSchemaObject, RUNNER_LAUNCHER_NAME_PATTERN, RUNNER_LAUNCHER_NAME_RULE, type AcceptanceInput, type AcceptanceRole, type AgentRunnerConfig, type JsonSchemaObject, type OutputMode, type ToolBudgetConfig } from "../shared/types.ts";
 import { CODE_OWNED_EXTERNAL_CLI_ADAPTER_LABEL, isCodeOwnedExternalCliAdapterId, parseExternalCliCapabilityNarrowing, validateCodeOwnedProfileRunner } from "../runs/shared/external-cli-contract.ts";
 import { isClaudeCodeAdapterId } from "../runs/shared/claude-code-adapter.ts";
-import { getAgentDir, getProjectConfigDir } from "../shared/utils.ts";
+import { getAgentDir, getConfigDirName, getProjectConfigDir } from "../shared/utils.ts";
 import { expandHomePath } from "../shared/settings.ts";
 import { KNOWN_FIELDS } from "./agent-serializer.ts";
 import { parseChain, parseJsonChain } from "./chain-serializer.ts";
@@ -30,7 +26,6 @@ import { validateAcceptanceInput } from "../runs/shared/acceptance.ts";
 import { validatePermissionRules, type PermissionRules } from "../runs/shared/permissions.ts";
 import { parseThinkingLevel, type ThinkingLevel } from "../shared/thinking-ceiling.ts";
 import { THINKING_LEVELS } from "../shared/model-info.ts";
-import { assertJsonSchemaObject } from "../runs/shared/structured-output.ts";
 import { normalizeCapabilityCeilingAllowedAgents } from "../runs/shared/capability-ceiling.ts";
 
 export type AgentScope = "user" | "project" | "both";
@@ -91,7 +86,6 @@ export interface BuiltinAgentOverrideBase {
 
 interface BuiltinAgentOverrideConfig {
 	description?: string;
-	advertise?: boolean;
 	machine?: string | false;
 	output?: string | false;
 	outputMode?: OutputMode;
@@ -121,7 +115,7 @@ interface BuiltinAgentOverrideConfig {
 
 /** Every field an `agentOverrides` entry may set; the Record type keeps it equal to BuiltinAgentOverrideConfig. */
 const BUILTIN_OVERRIDE_FIELDS: Record<keyof BuiltinAgentOverrideConfig, true> = {
-	description: true, advertise: true, machine: true, output: true, outputMode: true, defaultReads: true, model: true,
+	description: true, machine: true, output: true, outputMode: true, defaultReads: true, model: true,
 	defaultProvider: true, fast: true, thinking: true, systemPromptMode: true, inheritProjectContext: true,
 	inheritGlobalContext: true, inheritSkills: true, defaultContext: true, acceptanceRole: true, disabled: true,
 	systemPrompt: true, skills: true, tools: true, excludeTools: true, allowNestedSubagents: true, allowedAgents: true,
@@ -134,6 +128,7 @@ interface BuiltinAgentOverrideInfo {
 	base: BuiltinAgentOverrideBase;
 	fields?: string[];
 	fieldScopes?: Record<string, Array<"user" | "project">>;
+	paths?: Partial<Record<"user" | "project", string>>;
 }
 
 export interface AgentModelSourceInfo {
@@ -153,7 +148,6 @@ export interface AgentConfig {
 	packageSourceVersion?: string;
 	packageSourceRoot?: string;
 	description: string;
-	advertise?: boolean;
 	aliases?: string[];
 	tools?: string[];
 	excludeTools?: string[];
@@ -223,6 +217,7 @@ interface SubagentSettings {
 	maxThinking?: ThinkingLevel;
 	defaultExtensions?: string[];
 	defaultSubagentOnlyExtensions?: string[];
+	defaultInheritGlobalContext?: boolean;
 	disableBuiltins?: boolean;
 	disableThinking?: boolean;
 	modelScope?: ModelScopeConfig;
@@ -356,7 +351,7 @@ export function unknownAgentDiagnosticContext(discovered: Pick<AgentDiscoveryRes
 	};
 }
 
-const MAX_LISTED_AGENTS = 30;
+export const MAX_LISTED_AGENTS = 30;
 const MAX_LISTED_DESCRIPTION_CHARS = 80;
 
 /** One line per agent the caller can launch instead, so a wrong name needs no separate list call. */
@@ -367,8 +362,13 @@ export function formatAvailableAgentLines(agents: readonly AgentConfig[]): strin
 		const short = description.length > MAX_LISTED_DESCRIPTION_CHARS ? `${description.slice(0, MAX_LISTED_DESCRIPTION_CHARS - 1).trimEnd()}…` : description;
 		return `- ${agent.name} (${agent.source})${short ? ` — ${short}` : ""}`;
 	});
-	if (sorted.length > MAX_LISTED_AGENTS) lines.push(`+${sorted.length - MAX_LISTED_AGENTS} more; {action:"list"}`);
+	if (sorted.length > MAX_LISTED_AGENTS) lines.push(`+${sorted.length - MAX_LISTED_AGENTS} more; {action:"list", options:{search:"<term>"}}`);
 	return lines.length ? lines : ["- (none)"];
+}
+
+/** What a run is called in lifecycle events: its launch label, else the agent's description, else the agent name. */
+export function agentRunDescription<Name extends string | undefined>(agentName: Name, agent: AgentConfig | undefined, label?: string): string | Name {
+	return label ?? (agent?.description?.trim() || agentName);
 }
 
 /** The closest agent name or alias when `name` looks like a typo of one. */
@@ -957,6 +957,56 @@ function getUserAgentSettingsPath(): string {
 	return path.join(getAgentDir(), "settings.json");
 }
 
+const PLAIN_NPM_SOURCE = /^npm:((?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*)(?:@[A-Za-z0-9._~^<>=*|+-]+)?$/u;
+const PLAIN_GIT_SOURCE = /^(?:git:|https:\/\/)((?:[a-z0-9]+(?:-[a-z0-9]+)*\.)+[a-z]{2,63})\/([A-Za-z0-9][A-Za-z0-9_.-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*?)(?:\.git)?(?:@[A-Za-z0-9][A-Za-z0-9._-]*)?$/u;
+
+/**
+ * The package identity Pi gives a source, for the plain forms `npm:<name>[@<version>]`, `git:<host>/<owner>/<repo>[@<ref>]`
+ * and `https://<host>/<owner>/<repo>[@<ref>]` only; undefined for every other spelling, which Pi may read as another package.
+ */
+export function plainPackageIdentity(source: string): string | undefined {
+	const npm = PLAIN_NPM_SOURCE.exec(source);
+	if (npm) return `npm:${npm[1]}`;
+	const git = PLAIN_GIT_SOURCE.exec(source);
+	return git && !git[1]!.startsWith("www.") && !git[3]!.endsWith(".git") ? `git:${git[1]}/${git[2]}/${git[3]}` : undefined;
+}
+
+/**
+ * The identities of the packages whose extensions a Pi started in `cwd` would load in full, by the rule Pi applies to
+ * its user settings and `<cwd>/.pi/settings.json` (read only when the project is trusted). An entry with any `extensions`
+ * filter or with `autoload: false` does not count, except a project `autoload: false` entry with no extension patterns,
+ * which leaves the user entry in force. Every entry must be a plain source (see `plainPackageIdentity`) or a path; any
+ * other source could be a second spelling of a counted package, so it throws. It does not check that a package is installed.
+ */
+export function configuredPackageIdentities(cwd: string, projectTrusted: boolean): Set<string> {
+	type Entry = string | Record<string, unknown>;
+	const read = (file: string, keep: "first" | "last") => {
+		const packages = (readSettingsFileStrict(file) as { packages?: unknown }).packages;
+		const entries = new Map<string, Entry>();
+		for (const entry of Array.isArray(packages) ? packages as unknown[] : []) {
+			const source = typeof entry === "string" ? entry : typeof entry === "object" && entry !== null && "source" in entry && typeof entry.source === "string" ? entry.source : undefined;
+			// Every npm or git source has a scheme, so a path with no colon, or one starting with ., / or ~, is never one of them.
+			if (source !== undefined && (!source.includes(":") || /^\s*[./~]/u.test(source))) continue;
+			const identity = source === undefined ? undefined : plainPackageIdentity(source);
+			if (!identity) throw new Error(`The machine's ${file} lists the package ${JSON.stringify(source ?? entry)}, which this check cannot compare with certainty. Write it as npm:<name>[@<version>], git:<host>/<owner>/<repo>[@<ref>] or https://<host>/<owner>/<repo> there, or remove machine placement.`);
+			if (!(keep === "first" && entries.has(identity))) entries.set(identity, entry as Entry);
+		}
+		return entries;
+	};
+	// Pi keeps the first user entry and the last project entry for a package.
+	const user = read(path.join(getAgentDir(), "settings.json"), "first");
+	const project = projectTrusted ? read(path.join(cwd, getConfigDirName(), "settings.json"), "last") : new Map<string, Entry>();
+	const loadsAll = (entry: Entry) => typeof entry === "string" || (entry.autoload !== false && !("extensions" in entry));
+	const addsNothing = (entry: Entry) => typeof entry !== "string" && entry.autoload === false && (!("extensions" in entry) || (Array.isArray(entry.extensions) && entry.extensions.length === 0));
+	const identities = new Set<string>();
+	for (const identity of new Set([...user.keys(), ...project.keys()])) {
+		const projectEntry = project.get(identity);
+		const deciding = projectEntry !== undefined && !addsNothing(projectEntry) ? projectEntry : user.get(identity);
+		if (deciding !== undefined && loadsAll(deciding)) identities.add(identity);
+	}
+	return identities;
+}
+
 function getProjectAgentSettingsPath(cwd: string): string | null {
 	const projectRoot = findConfiguredProjectRoot(cwd);
 	return projectRoot ? path.join(getProjectConfigDir(projectRoot), "settings.json") : null;
@@ -1069,6 +1119,9 @@ function parseBuiltinOverrideEntry(
 	if (Object.hasOwn(input, "fallbackModels")) {
 		throw new Error(`Builtin override '${name}' in '${filePath}' uses removed field 'fallbackModels'; configure one model instead.`);
 	}
+	if (Object.hasOwn(input, "advertise")) {
+		throw new Error(`Builtin override '${name}' in '${filePath}' uses removed field 'advertise'; the subagent tool's guide now lists every enabled agent, so remove it.`);
+	}
 	if (Object.hasOwn(input, "launcher")) {
 		throw new Error(`Builtin override '${name}' in '${filePath}' sets 'launcher', which settings overrides do not support; set 'launcher' in a user agent file instead.`);
 	}
@@ -1085,11 +1138,6 @@ function parseBuiltinOverrideEntry(
 		} else {
 			throw new Error(`Builtin override '${name}' in '${filePath}' has invalid 'description'; expected a non-empty string.`);
 		}
-	}
-
-	if ("advertise" in input) {
-		if (typeof input.advertise === "boolean") override.advertise = input.advertise;
-		else throw new Error(`Builtin override '${name}' in '${filePath}' has invalid 'advertise'; expected a boolean.`);
 	}
 
 	if ("output" in input) {
@@ -1244,19 +1292,18 @@ function readSubagentSettings(filePath: string | null): SubagentSettings {
 	const subagentsObject = subagents as Record<string, unknown>;
 	let disableBuiltins: boolean | undefined;
 	if ("disableBuiltins" in subagentsObject) {
-		if (typeof subagentsObject.disableBuiltins === "boolean") {
-			disableBuiltins = subagentsObject.disableBuiltins;
-		} else {
-			throw new Error(`Subagent settings in '${filePath}' have invalid 'disableBuiltins'; expected a boolean.`);
-		}
+		if (typeof subagentsObject.disableBuiltins === "boolean") disableBuiltins = subagentsObject.disableBuiltins;
+		else throw new Error(`Subagent settings in '${filePath}' have invalid 'disableBuiltins'; expected a boolean.`);
 	}
 	let disableThinking: boolean | undefined;
 	if ("disableThinking" in subagentsObject) {
-		if (typeof subagentsObject.disableThinking === "boolean") {
-			disableThinking = subagentsObject.disableThinking;
-		} else {
-			throw new Error(`Subagent settings in '${filePath}' have invalid 'disableThinking'; expected a boolean.`);
-		}
+		if (typeof subagentsObject.disableThinking === "boolean") disableThinking = subagentsObject.disableThinking;
+		else throw new Error(`Subagent settings in '${filePath}' have invalid 'disableThinking'; expected a boolean.`);
+	}
+	let defaultInheritGlobalContext: boolean | undefined;
+	if ("defaultInheritGlobalContext" in subagentsObject) {
+		if (typeof subagentsObject.defaultInheritGlobalContext === "boolean") defaultInheritGlobalContext = subagentsObject.defaultInheritGlobalContext;
+		else throw new Error(`Subagent settings in '${filePath}' have invalid 'defaultInheritGlobalContext'; expected a boolean.`);
 	}
 	let defaultModel: string | undefined;
 	if ("defaultModel" in subagentsObject) {
@@ -1337,6 +1384,7 @@ function readSubagentSettings(filePath: string | null): SubagentSettings {
 		...(maxThinking !== undefined ? { maxThinking } : {}),
 		...(defaultExtensions !== undefined ? { defaultExtensions } : {}),
 		...(defaultSubagentOnlyExtensions !== undefined ? { defaultSubagentOnlyExtensions } : {}),
+		...(defaultInheritGlobalContext !== undefined ? { defaultInheritGlobalContext } : {}),
 		...(agentScanDirs !== undefined ? { agentScanDirs } : {}),
 		...(agentExcludeDirs !== undefined ? { agentExcludeDirs } : {}),
 		...(disableBuiltins !== undefined ? { disableBuiltins } : {}),
@@ -1492,6 +1540,27 @@ function applySubagentDefaultSubagentOnlyExtensions(agents: AgentConfig[], defau
 	});
 }
 
+function resolveSubagentDefaultInheritGlobalContext(
+	userSettings: SubagentSettings,
+	projectSettings: SubagentSettings,
+	projectSettingsPath: string | null,
+): boolean | undefined {
+	if (projectSettingsPath && projectSettings.defaultInheritGlobalContext !== undefined) return projectSettings.defaultInheritGlobalContext;
+	return userSettings.defaultInheritGlobalContext;
+}
+
+// The parsed field is a plain boolean, so only the frontmatter key tells an explicit `false` from an unset field.
+function applySubagentDefaultInheritGlobalContext(agents: AgentConfig[], defaultInheritGlobalContext: boolean | undefined): AgentConfig[] {
+	if (!defaultInheritGlobalContext) return agents;
+	return agents.map((agent) => {
+		const frontmatterFields = agentFrontmatterFields.get(agent);
+		if (agent.inheritGlobalContext || frontmatterFields?.has("inheritGlobalContext")) return agent;
+		const next = { ...agent, inheritGlobalContext: true };
+		if (frontmatterFields) agentFrontmatterFields.set(next, frontmatterFields);
+		return next;
+	});
+}
+
 function applySubagentDefaults(
 	agents: AgentConfig[],
 	defaultModel: AgentModelSourceInfo | undefined,
@@ -1499,13 +1568,17 @@ function applySubagentDefaults(
 	defaultThinking: string | undefined,
 	defaultExtensions: string[] | undefined,
 	defaultSubagentOnlyExtensions: string[] | undefined,
+	defaultInheritGlobalContext: boolean | undefined,
 ): AgentConfig[] {
-	return applySubagentDefaultSubagentOnlyExtensions(
-		applySubagentDefaultExtensions(
-			applySubagentDefaultThinking(applySubagentDefaultModel(agents, defaultModel, defaultProvider), defaultThinking),
-			defaultExtensions,
+	return applySubagentDefaultInheritGlobalContext(
+		applySubagentDefaultSubagentOnlyExtensions(
+			applySubagentDefaultExtensions(
+				applySubagentDefaultThinking(applySubagentDefaultModel(agents, defaultModel, defaultProvider), defaultThinking),
+				defaultExtensions,
+			),
+			defaultSubagentOnlyExtensions,
 		),
-		defaultSubagentOnlyExtensions,
+		defaultInheritGlobalContext,
 	);
 }
 
@@ -1529,7 +1602,8 @@ function applyBuiltinOverride(
 		...meta,
 		base: agent.override?.base ?? cloneOverrideBase(agent),
 		fields: [...new Set([...(agent.override?.fields ?? []), ...Object.keys(override)])].sort(),
-		fieldScopes: Object.fromEntries(Object.entries({ ...(agent.override?.fieldScopes ?? {}) }).map(([field, scopes]) => [field, [...scopes]])),
+		fieldScopes: Object.fromEntries(Object.entries({ ...agent.override?.fieldScopes }).map(([field, scopes]) => [field, [...scopes]])),
+		paths: { ...agent.override?.paths, [meta.scope]: meta.path },
 	};
 	for (const field of Object.keys(override)) {
 		const scopes = overrideInfo.fieldScopes![field] ?? [];
@@ -1541,7 +1615,6 @@ function applyBuiltinOverride(
 	};
 
 	if (override.description !== undefined) next.description = override.description;
-	if (override.advertise !== undefined) next.advertise = override.advertise;
 	if (override.machine !== undefined) { if (override.machine === false) delete next.machine; else next.machine = override.machine; }
 	if (override.output !== undefined) { if (override.output === false) delete next.output; else next.output = override.output; }
 	if (override.outputMode !== undefined) next.outputMode = override.outputMode;
@@ -1605,10 +1678,14 @@ function applyBuiltinOverrides(
 
 	return builtinAgents.map((agent) => {
 		const projectOverride = projectSettings.overrides[agent.name];
+		const userOverride = userSettings.overrides[agent.name];
 		if (projectOverride && projectSettingsPath) {
+			const withUserOverride = userOverride
+				? applyBuiltinOverride(agent, userOverride, { scope: "user", path: userSettingsPath })
+				: agent;
 			return applyGlobalThinking(
-				applyBuiltinOverride(agent, projectOverride, { scope: "project", path: projectSettingsPath }),
-				projectOverride.thinking !== undefined,
+				applyBuiltinOverride(withUserOverride, projectOverride, { scope: "project", path: projectSettingsPath }),
+				projectOverride.thinking !== undefined || (!projectThinkingConfigured && userOverride?.thinking !== undefined),
 			);
 		}
 
@@ -1619,7 +1696,6 @@ function applyBuiltinOverrides(
 			);
 		}
 
-		const userOverride = userSettings.overrides[agent.name];
 		if (userOverride) {
 			return applyGlobalThinking(
 				applyBuiltinOverride(agent, userOverride, { scope: "user", path: userSettingsPath }),
@@ -2200,12 +2276,6 @@ function loadAgentsFromDefinitionFiles(files: AgentDefinitionFile[], source: Age
 
 		const runner = parseAgentRunnerFrontmatter(frontmatter.runner, localName);
 		validateExternalRunnerProfile(frontmatter, localName, runner);
-		let advertise: boolean | undefined;
-		if (frontmatter.advertise !== undefined) {
-			if (frontmatter.advertise === "true") advertise = true;
-			else if (frontmatter.advertise === "false") advertise = false;
-			else throw new Error(`Agent '${localName}' has invalid advertise frontmatter; expected true or false.`);
-		}
 		const rawTools = parseUnquotedList(frontmatter.tools);
 		const parsedTools = splitToolList(rawTools);
 		const tools = parsedTools.tools ?? [];
@@ -2341,7 +2411,6 @@ function loadAgentsFromDefinitionFiles(files: AgentDefinitionFile[], source: Age
 			...(packageSource?.packageVersion ? { packageSourceVersion: packageSource.packageVersion } : {}),
 			...(packageSource?.packageRoot ? { packageSourceRoot: packageSource.packageRoot } : {}),
 			description: frontmatter.description,
-			...(advertise !== undefined ? { advertise } : {}),
 			...(aliases !== undefined ? { aliases } : {}),
 			...(rawTools !== undefined ? { tools } : {}),
 			...(excludeTools !== undefined ? { excludeTools } : {}),
@@ -2845,7 +2914,7 @@ function getAgentDiscoverySources(cwd: string, preferredModelProvider?: string, 
 	const key = discoveryCacheKey(cwd, preferredModelProvider, globalNpmRoot, projectTrusted);
 	const cached = agentDiscoveryCache.get(key);
 	if (cached && cached.fingerprint === discoveryFingerprint(cached.sources)) {
-		if (includeChains) {
+		if (includeChains && !cached.sources.userChains) {
 			ensureDiscoveryChains(cached.sources);
 			cached.fingerprint = discoveryFingerprint(cached.sources);
 		}
@@ -2905,7 +2974,8 @@ function configuredAgentsForScope(sources: AgentDiscoverySources, scope: AgentSc
 	const maxThinking = resolveSubagentMaxThinking(userSettings, projectSettings, sources.projectSettingsPath);
 	const defaultExtensions = resolveSubagentDefaultExtensions(userSettings, projectSettings, sources.projectSettingsPath);
 	const defaultSubagentOnlyExtensions = resolveSubagentDefaultSubagentOnlyExtensions(userSettings, projectSettings, sources.projectSettingsPath);
-	const applyDefaults = (agents: AgentConfig[]): AgentConfig[] => applySubagentDefaults(agents, defaultModel, defaultProvider, defaultThinking, defaultExtensions, defaultSubagentOnlyExtensions);
+	const defaultInheritGlobalContext = resolveSubagentDefaultInheritGlobalContext(userSettings, projectSettings, sources.projectSettingsPath);
+	const applyDefaults = (agents: AgentConfig[]): AgentConfig[] => applySubagentDefaults(agents, defaultModel, defaultProvider, defaultThinking, defaultExtensions, defaultSubagentOnlyExtensions, defaultInheritGlobalContext);
 	const builtin = applyBuiltinOverrides(applyDefaults(sources.builtinLoaded.agents), userSettings, projectSettings, sources.userSettingsPath, sources.projectSettingsPath);
 	const user = applyCustomAgentOverrides(
 		applyDefaults(scope === "project" ? [] : sources.userLoaded.flatMap((loaded) => loaded.loaded.agents)),
@@ -3063,12 +3133,13 @@ function discoverAgentsUncached(cwd: string, scope: AgentScope, preferredModelPr
 	const maxThinking = resolveSubagentMaxThinking(userSettings, projectSettings, projectSettingsPath);
 	const defaultExtensions = resolveSubagentDefaultExtensions(userSettings, projectSettings, projectSettingsPath);
 	const defaultSubagentOnlyExtensions = resolveSubagentDefaultSubagentOnlyExtensions(userSettings, projectSettings, projectSettingsPath);
+	const defaultInheritGlobalContext = resolveSubagentDefaultInheritGlobalContext(userSettings, projectSettings, projectSettingsPath);
 	const modelScope = projectSettings.modelScope ?? userSettings.modelScope;
 	const packageSubagentPaths = collectPackageSubagentPaths(effectiveCwd, { includeUser: scope !== "project", includeProject: scope !== "user", globalNpmRoot: options.globalNpmRoot });
 	const isExcluded = agentExclusions(agentExclusionRoots(userSettingsPath, projectSettingsPath));
 	const directories: AgentDefinitionDirectoryReport[] = [reportAgentDefinitionDirectory("builtin", BUILTIN_AGENTS_DIR, BUILTIN_AGENT_DEFINITION_INSPECTION)];
 	const builtinLoaded = loadAgentsFromDefinitionFiles(BUILTIN_AGENT_DEFINITION_FILES, "builtin");
-	const applyDefaults = (agents: AgentConfig[]): AgentConfig[] => applySubagentDefaults(agents, defaultModel, defaultProvider, defaultThinking, defaultExtensions, defaultSubagentOnlyExtensions);
+	const applyDefaults = (agents: AgentConfig[]): AgentConfig[] => applySubagentDefaults(agents, defaultModel, defaultProvider, defaultThinking, defaultExtensions, defaultSubagentOnlyExtensions, defaultInheritGlobalContext);
 	const builtinAgents = applyBuiltinOverrides(applyDefaults(builtinLoaded.agents), userSettings, projectSettings, userSettingsPath, projectSettingsPath);
 	const userScanDirs = settingsAgentScanDirs(userSettings.agentScanDirs ?? [], isExcluded);
 	const projectScanDirs = settingsAgentScanDirs(projectSettings.agentScanDirs ?? [], isExcluded);

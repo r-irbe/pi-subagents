@@ -23,7 +23,6 @@ export interface RunnerSubagentStep {
 		requestId: string;
 		requestDigest: string;
 	};
-	/** Resolved launch context for this child. */
 	context?: "fresh" | "fork";
 	importAsyncRoot?: {
 		runId: string;
@@ -51,6 +50,8 @@ export interface RunnerSubagentStep {
 	modelVerificationRegistry?: Array<{ provider: string; id: string; fullId: string; contextWindow?: number }>;
 	modelResponseAliases?: Record<string, string[]>;
 	tools?: string[];
+	/** Provider of `model` that a parent extension registers; set only when this child loads no ambient extensions. */
+	parentExtensionProvider?: string;
 	excludeTools?: string[];
 	allowNestedSubagents?: boolean;
 	/** Resolved selected-agent policy for launches made by this child. */
@@ -75,12 +76,12 @@ export interface RunnerSubagentStep {
 	namespaceOutputPath?: boolean;
 	outputMode?: "inline" | "file-only";
 	sessionFile?: string;
+	/** `sessionFile` is this child's own saved session, restored by a resume (not a fork the parent branched). */
+	restoresOwnSession?: boolean;
 	maxSubagentDepth?: number;
 	timeoutMs?: number;
 	/** Resolved configured hard per-tool-call timeout (ms); fast tools still have a default when undefined. */
 	toolTimeoutMs?: number;
-	waitToolEnabled?: boolean;
-	waitToolDefaultTimeoutMs?: number;
 	structuredOutput?: import("./structured-output.ts").StructuredOutputRuntime;
 	structuredOutputSchema?: import("../../shared/types.ts").JsonSchemaObject;
 	agentContract?: import("../../shared/types.ts").AgentContract;
@@ -201,7 +202,7 @@ export async function mapConcurrent<T, R>(
 	onSchedulingSettled?: () => void,
 ): Promise<R[]> {
 	const safeLimit = Math.max(1, Math.floor(limit) || 1);
-	const results: R[] = new Array(items.length);
+	const results: R[] = [];
 	let next = 0;
 	let liveWorkers = Math.min(safeLimit, items.length);
 	const notifySchedulingSettled = () => {

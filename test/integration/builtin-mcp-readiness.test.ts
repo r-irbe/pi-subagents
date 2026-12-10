@@ -33,6 +33,9 @@ rl.on("line", (line) => {
   if (message.method === "initialize") {
     if (mode === "fail") process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: message.id, error: { code: -32603, message: "controlled startup failure" } }) + "\\n");
     else setTimeout(() => { record("initialized"); reply(message.id, { protocolVersion: message.params.protocolVersion, serverInfo: { name: "readiness-fixture", version: "1" }, capabilities: { tools: {} } }); }, Number(delay));
+  } else if (message.method === "server/discover") {
+    // pi-mcp 1.8+ probes server/discover after a rejected initialize; answer it so the failure surfaces at once.
+    process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "method not found" } }) + "\\n");
   } else if (message.method === "tools/list") reply(message.id, { tools });
   else if (message.method === "tools/call") reply(message.id, { content: [{ type: "text", text: "CALLED_" + message.params.name }] });
 });
@@ -50,7 +53,7 @@ rl.on("close", () => { record("closed"); process.exit(0); });
 		hooks: [], noSkills: true, noContextFiles: true,
 		tools: ["read", ...["status", "node", "explore"].map((name) => `mcp__selected__${name}`)],
 		builtinMcpTools: ["status", "node", "explore"].map((name) => ({ name: `mcp__selected__${name}`, selector: `selected/${name}` })),
-		runtime: { fanoutChild: false, depth: 1, waitTool: { enabled: false }, fast: false } as ChildSessionLaunch["runtime"],
+		runtime: { fanoutChild: false, depth: 1, fast: false } as ChildSessionLaunch["runtime"],
 	};
 	const audit = () => fs.existsSync(auditPath) ? fs.readFileSync(auditPath, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as { pid: number; mode: string; event: string }) : [];
 	const configure = (delay: number, mode = "selected", unselected = false) => {
@@ -144,6 +147,6 @@ rl.on("close", () => { record("closed"); process.exit(0); });
 	} finally {
 		if (savedAgentDir === undefined) delete process.env.PI_CODING_AGENT_DIR;
 		else process.env.PI_CODING_AGENT_DIR = savedAgentDir;
-		fs.rmSync(root, { recursive: true, force: true });
+		fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 	}
 });

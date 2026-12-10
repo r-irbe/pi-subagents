@@ -12,6 +12,7 @@ import { ASYNC_DIR, type AsyncStatus, type Details, type SteeringRecoveryDescrip
 import { runChildSession, type StepSteerHandler } from "../../src/runs/background/run-child-session.ts";
 import type { ChildSession, ChildSessionFactory } from "../../src/runs/shared/child-session.ts";
 import type { InProcessChildLaunch } from "../../src/runs/shared/child-launch.ts";
+import { recoveryDescriptorPath } from "../../src/runs/shared/run-launch-folder.ts";
 
 function createState(): SubagentState {
 	return {
@@ -58,7 +59,7 @@ it("does not acknowledge queued steering when the child transport rejects it", a
 		launch: { session: {
 			cwd: process.cwd(), storage: { kind: "memory" }, extensionPaths: [], ambientExtensions: false,
 			hooks: [], noSkills: true, noContextFiles: true,
-			runtime: { fanoutChild: false, fast: false, depth: 1, waitTool: { enabled: false } },
+			runtime: { fanoutChild: false, fast: false, depth: 1 },
 		} } as InProcessChildLaunch,
 		prompt: "wait",
 		appendChildEvent() {}, writeOutputLine() {},
@@ -68,12 +69,75 @@ it("does not acknowledge queued steering when the child transport rejects it", a
 	});
 	const steer = await registered;
 	const result = await steer({ type: "steer", id: "rejected", ts: Date.now(), message: "new direction" });
-	assert.deepEqual(result, { state: "failed", message: "transport rejected steer" });
+	assert.deepEqual(result, { state: "failed", failureKind: "rejected", message: "transport rejected steer" });
 	assert.deepEqual(outcomes, []);
 	stop?.();
 	releasePrompt();
 	await run;
 });
+
+for (const kill of ["timeout", "stop"] as const) {
+	it(`does not report a steer that Pi drains after the ${kill} abort as delivered`, async () => {
+		let register!: (handler: StepSteerHandler) => void;
+		const registered = new Promise<StepSteerHandler>((resolve) => { register = resolve; });
+		let markToolRunning!: () => void;
+		const toolRunning = new Promise<void>((resolve) => { markToolRunning = resolve; });
+		let abortTool!: () => void;
+		const toolAborted = new Promise<void>((resolve) => { abortTool = resolve; });
+		let killRun: (() => void) | undefined;
+		let listener: ((event: any) => void) | undefined;
+		let steeredText: string | undefined;
+		const outcomes: unknown[] = [];
+		const session: ChildSession = {
+			subscribe(callback) { listener = callback; return () => {}; },
+			async prompt() {
+				listener?.({ type: "message_end", message: { role: "assistant", content: [{ type: "toolCall", id: "call-1", name: "bash", arguments: { command: "sleep 300" } }], stopReason: "toolUse", model: "mock/model" } });
+				listener?.({ type: "tool_execution_start", toolCallId: "call-1", toolName: "bash", args: { command: "sleep 300" } });
+				markToolRunning();
+				await toolAborted;
+				// Pi's order after an abort: the tool result, then the queued steer as a user message, then an aborted assistant.
+				listener?.({ type: "tool_execution_end", toolCallId: "call-1", toolName: "bash", isError: true });
+				listener?.({ type: "message_end", message: { role: "toolResult", toolCallId: "call-1", toolName: "bash", content: [{ type: "text", text: "Command aborted" }], isError: true } });
+				listener?.({ type: "message_end", message: { role: "user", content: [{ type: "text", text: steeredText }] } });
+				listener?.({ type: "message_end", message: { role: "assistant", content: [], stopReason: "aborted", errorMessage: "This operation was aborted", model: "mock/model" } });
+				listener?.({ type: "agent_end", messages: [], willRetry: false });
+			},
+			async steer(text) { steeredText = text; },
+			async followUp() {},
+			async abort() { abortTool(); },
+			async dispose() {},
+			messages: [], sessionId: `steer-after-${kill}`, modelId: "mock/model",
+		};
+		const factory: ChildSessionFactory = { async create() { return session; }, async dispose() {} };
+		const run = runChildSession({
+			factory,
+			launch: { session: {
+				cwd: process.cwd(), storage: { kind: "memory" }, extensionPaths: [], ambientExtensions: false,
+				hooks: [], noSkills: true, noContextFiles: true,
+				runtime: { fanoutChild: false, fast: false, depth: 1 },
+			} } as InProcessChildLaunch,
+			prompt: "Run exactly this and nothing else: sleep 300",
+			appendChildEvent() {}, writeOutputLine() {},
+			registerTimeout(handler) { if (handler && kill === "timeout") killRun = handler; },
+			registerStop(handler) { if (handler && kill === "stop") killRun = handler; },
+			registerSteer(handler) { if (handler) register(handler); },
+			onSteerOutcome(_request, outcome) { outcomes.push(outcome); },
+		});
+		const steer = await registered;
+		await toolRunning;
+		const queued = await steer({ type: "steer", id: "deadline-checkpoint-1", ts: Date.now(), message: "Checkpoint: stop and reply with a handoff.", source: "deadline-checkpoint" });
+		assert.equal(queued.state, "queued");
+		assert.ok(steeredText);
+		killRun!();
+		const result = await run;
+		assert.equal(result.exitCode, 1);
+		assert.deepEqual(outcomes, [{
+			state: "failed",
+			failureKind: "unconsumed",
+			message: `child ${kill === "timeout" ? "timed out" : "was stopped"} before acting on steering`,
+		}]);
+	});
+}
 
 let statusWriteMtimeMs = Date.now();
 const budgetDirectories: string[] = [];
@@ -112,7 +176,7 @@ function runningStatus(runId: string, mode: AsyncStatus["mode"] = "single", coun
 }
 
 function projectRequest(status: AsyncStatus, request: SteerRequest, states: SteeringTargetState[]): void {
-	const targets = states.map((state, index) => ({ index, state }));
+	const targets = states.map((state, index) => ({ index, state, ...(state === "failed" ? { failureKind: "rejected" as const } : {}) }));
 	status.steering ??= createSteeringStatus();
 	recordSteeringRequest(status.steering, { id: request.id, requestedAt: request.ts, source: request.source, message: request.message, targets });
 	for (const target of targets) {
@@ -142,14 +206,16 @@ async function readRequest(asyncDir: string): Promise<SteerRequest> {
 	});
 }
 
-function recoveryDescriptor(runId: string): SteeringRecoveryDescriptor {
+function recoveryDescriptor(runId: string, sessionFile?: string): SteeringRecoveryDescriptor {
 	const runFanoutBudget = createRunFanoutBudget(runId, 64);
 	budgetDirectories.push(runFanoutBudget.directory);
 	return {
 		version: 1,
 		runFanoutBudget,
 		sourceRunId: runId,
+		sessionId: "session",
 		agent: "worker-0",
+		...(sessionFile ? { sessionFile } : {}),
 		cwd: os.tmpdir(),
 		systemPromptMode: "replace",
 		inheritGlobalContext: false,
@@ -539,7 +605,7 @@ describe("acknowledged steering action", () => {
 		const sessionFile = path.join(asyncDir, "child.jsonl");
 		writeStatus(asyncDir, runningStatus(runId));
 		fs.writeFileSync(sessionFile, "", "utf-8");
-		writePrivateAtomicJson(path.join(asyncDir, "recovery-descriptor.json"), recoveryDescriptor(runId));
+		writePrivateAtomicJson(recoveryDescriptorPath(path.dirname(asyncDir), path.basename(asyncDir)), recoveryDescriptor(runId, sessionFile));
 		const routeOnly = (requestPath: string): AsyncStatus => {
 			const request = JSON.parse(fs.readFileSync(requestPath, "utf-8")) as SteerRequest;
 			const routed = runningStatus(runId);
@@ -581,8 +647,8 @@ describe("acknowledged steering action", () => {
 		const sessionFile = path.join(asyncDir, "child.jsonl");
 		writeStatus(asyncDir, runningStatus(runId));
 		fs.writeFileSync(sessionFile, "", "utf-8");
-		const descriptorPath = path.join(asyncDir, "recovery-descriptor.json");
-		writePrivateAtomicJson(descriptorPath, recoveryDescriptor(runId));
+		const descriptorPath = recoveryDescriptorPath(path.dirname(asyncDir), path.basename(asyncDir));
+		writePrivateAtomicJson(descriptorPath, recoveryDescriptor(runId, sessionFile));
 		if (process.platform !== "win32") assert.equal(fs.statSync(descriptorPath).mode & 0o777, 0o600);
 		let receivedLimits: unknown;
 		let recoveryStarted = false;
@@ -644,11 +710,56 @@ describe("acknowledged steering action", () => {
 		}
 	});
 
+	for (const stage of ["before-wait", "before-claim", "after-claim", "during-pause", "late", "unconsumed", "unsubmitted"]) {
+		it(`respects rejected versus late guidance ${stage}`, async () => {
+			const runId = `steer-rejected-${stage}-${Date.now().toString(36)}`;
+			const asyncDir = path.join(ASYNC_DIR, runId);
+			writeStatus(asyncDir, runningStatus(runId));
+			const sessionFile = path.join(asyncDir, "child.jsonl");
+			fs.writeFileSync(sessionFile, "", "utf-8");
+			writePrivateAtomicJson(recoveryDescriptorPath(path.dirname(asyncDir), path.basename(asyncDir)), recoveryDescriptor(runId, sessionFile));
+			let request!: SteerRequest;
+			let recovered = false;
+			const reject = () => {
+				const status = runningStatus(runId);
+				projectRequest(status, request, ["failed"]);
+				writeStatus(asyncDir, status);
+			};
+			try {
+				const result = await steerAsyncRun({
+					state: createState(), runId, message: "Late guidance", location: { asyncDir }, ackTimeoutMs: 10, recoveryTimeoutMs: 1_000, kill: () => true,
+					onRequestQueued(requestPath) { request = JSON.parse(fs.readFileSync(requestPath, "utf-8")); if (stage === "before-wait") reject(); },
+					onBeforeRecoveryClaim() { if (stage === "before-claim") reject(); },
+					onRecoveryCommitted() {
+						if (stage === "after-claim") reject();
+						const settle = () => {
+							const status = runningStatus(runId);
+							projectRequest(status, request, [stage === "late" ? "late" : "failed"]);
+							if (stage === "unconsumed") Object.assign(status.steering!.recent[0]!.targets[0]!, { failureKind: "unconsumed" });
+							if (stage === "unsubmitted") delete status.steering!.recent[0]!.targets[0]!.failureKind;
+							writeStatus(asyncDir, { ...status, state: "paused", endedAt: Date.now(), steps: [{ ...status.steps![0]!, status: "paused", sessionFile }] });
+						};
+						if (stage === "during-pause" || stage === "unconsumed" || stage === "unsubmitted") queueMicrotask(settle);
+						if (stage === "late") settle();
+					},
+					recover: async () => { recovered = true; return successResult("replacement"); },
+				});
+				const shouldRecover = stage === "late" || stage === "unconsumed" || stage === "unsubmitted";
+				assert.equal(recovered, shouldRecover);
+				assert.equal(result.isError, shouldRecover ? undefined : true);
+				if (!shouldRecover) {
+					assert.equal(fs.existsSync(interruptRequestPath(asyncDir)), stage === "during-pause");
+					assert.equal(fs.existsSync(path.join(asyncDir, "control", "steer-recovery", "claim.json")), false);
+				}
+			} finally { removeAsyncDir(asyncDir); }
+		});
+	}
+
 	it("leaves a single run paused when no session can be revived", async () => {
 		const runId = `steer-no-session-${Date.now().toString(36)}`;
 		const asyncDir = path.join(ASYNC_DIR, runId);
 		writeStatus(asyncDir, runningStatus(runId));
-		writePrivateAtomicJson(path.join(asyncDir, "recovery-descriptor.json"), recoveryDescriptor(runId));
+		writePrivateAtomicJson(recoveryDescriptorPath(path.dirname(asyncDir), path.basename(asyncDir)), recoveryDescriptor(runId));
 		let recovered = false;
 		let recoveryCommitted = false;
 		let routed: AsyncStatus | undefined;
@@ -658,7 +769,7 @@ describe("acknowledged steering action", () => {
 				onRequestQueued: (requestPath) => {
 					const request = JSON.parse(fs.readFileSync(requestPath, "utf-8")) as SteerRequest;
 					routed = runningStatus(runId);
-					projectRequest(routed, request, ["failed"]);
+					projectRequest(routed, request, ["routed"]);
 					writeStatus(asyncDir, routed);
 				},
 				onRecoveryCommitted: () => {

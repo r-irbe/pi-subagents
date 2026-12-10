@@ -9,7 +9,7 @@ import type { Message } from "@earendil-works/pi-ai";
 import type { ChildTranscriptWriter } from "../../shared/child-transcript.ts";
 import { SUBAGENT_STOPPED_MESSAGE, SUBAGENT_TIMED_OUT_MESSAGE, assistantMessageError, extractTextFromContent, extractToolArgsPreview, getFinalOutput, hasEmptyTerminalAssistantResponse } from "../../shared/utils.ts";
 import { qualifyModelWithProvider } from "../../shared/model-info.ts";
-import type { EffectsProjection, RuntimeAcknowledgedChildExtensions, SubagentOutputState, ToolBudgetState, Usage } from "../../shared/types.ts";
+import type { EffectsProjection, RuntimeAcknowledgedChildExtensions, SteeringFailureKind, SubagentOutputState, ToolBudgetState, Usage } from "../../shared/types.ts";
 import {
 	acceptChildWatchdogEvent,
 	applyChildWatchdogMessage,
@@ -21,7 +21,7 @@ import {
 } from "../../watchdog/child-status.ts";
 import { projectChildLifecycle, type ChildLifecycleAction, type ChildLifecycleState } from "../shared/child-lifecycle.ts";
 import { formatSubagentModelVerificationError } from "../shared/model-resolution.ts";
-import { formatChildModelResolutionDiagnostic, isChildModelResolutionFailure } from "../shared/model-resolution-diagnostic.ts";
+import { formatChildModelResolutionDiagnostic, formatMissingParentProviderDiagnostic, isChildModelResolutionFailure } from "../shared/model-resolution-diagnostic.ts";
 import { isMutatingTool, resolveCurrentPath } from "../shared/long-running-guard.ts";
 import { effectiveToolTimeoutMs, formatToolTimeoutMessage, toolTimeoutCallKey } from "../shared/tool-timeout.ts";
 import { createReportedChildSessionInput, type InProcessChildLaunch } from "../shared/child-launch.ts";
@@ -66,9 +66,9 @@ export interface ChildEvent {
 	willRetry?: unknown;
 }
 
-/** Outcome of handing a steer request to a live child session. */
 export interface SteerDelivery {
 	state: "delivered" | "queued" | "failed";
+	failureKind?: SteeringFailureKind;
 	deliveryStatus?: SteerDeliveryStatus;
 	message: string;
 }
@@ -100,11 +100,12 @@ export interface RunChildSessionInput {
 	onContextWindow?: (contextWindow: number) => void;
 	transcriptWriter?: ChildTranscriptWriter;
 	toolTimeoutMs?: number;
-	runDeadlineAt?: number;
 	expectedModelForVerification?: string;
 	modelVerificationRegistry?: Array<{ provider: string; id: string; fullId: string }>;
 	modelResponseAliases?: Record<string, string[]>;
 	mutationTools?: readonly string[];
+	/** Provider of the launch model that a parent extension registered and this child does not load. */
+	parentExtensionProvider?: string;
 }
 
 export interface RunChildSessionResult {
@@ -412,8 +413,6 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 		const armToolTimeout = (event: { toolCallId?: unknown; toolName: string }): void => {
 			const timeoutForTool = effectiveToolTimeoutMs(event.toolName, input.toolTimeoutMs);
 			if (timeoutForTool === undefined) return;
-			const runRemaining = input.runDeadlineAt === undefined ? undefined : Math.max(0, input.runDeadlineAt - Date.now());
-			if (runRemaining !== undefined && timeoutForTool >= runRemaining) return;
 			const key = toolTimeoutCallKey(event, ++toolTimeoutSequence);
 			const toolName = event.toolName;
 			const timer = setTimeout(() => {
@@ -514,7 +513,14 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 				if (text) writeOutputText(text);
 				if (event.message.role === "user" && text) {
 					const matched = takeMatchingAcceptedSteer(acceptedSteers, text);
-					if (matched) {
+					// Pi drains a queued steer into the transcript after an abort, then stops without a turn that could act on it (#3408).
+					if (matched && (timedOut || stopped)) {
+						input.onSteerOutcome?.(matched.request, {
+							state: "failed",
+							failureKind: "unconsumed",
+							message: `child ${timedOut ? "timed out" : "was stopped"} before acting on ${matched.request.mode === "follow_up" ? "follow-up" : "steering"}`,
+						});
+					} else if (matched) {
 						input.onSteerOutcome?.(matched.request, {
 							state: "delivered",
 							deliveryStatus: "delivered",
@@ -586,12 +592,12 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 			return commandError;
 		};
 
-		/** The child run ended (or was forced to end); fold in the outcome once the child's shutdown work is done. */
 		const failUnconsumedSteers = (): void => {
 			for (const entry of acceptedSteers.splice(0)) {
-				input.onSteerOutcome?.(entry.request, { state: "failed", message: unconsumedSteerReason(entry.request.mode) });
+				input.onSteerOutcome?.(entry.request, { state: "failed", failureKind: "unconsumed", message: unconsumedSteerReason(entry.request.mode) });
 			}
 		};
+		/** The child run ended (or was forced to end); fold in the outcome once the child's shutdown work is done. */
 		const settle = (promptError: unknown, forced = false): void => {
 			if (settled) return;
 			settled = true;
@@ -624,6 +630,13 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 				&& terminalUsage.turns === 0
 				&& !input.launch.session.ambientExtensions) {
 				finalError = `${promptErrorMessage}\n\n${formatChildModelResolutionDiagnostic({ agent: input.launch.config.agent, model: input.launch.session.model, host: "runner", capabilityCeiling: input.launch.toolPlan.capabilityCeiling })}`;
+			} else if (input.parentExtensionProvider
+				&& session?.claimedProvider !== input.parentExtensionProvider
+				&& finalError !== undefined
+				&& (finalError === promptErrorMessage || finalError === assistantError)
+				&& toolCount === 0
+				&& messages.every((message) => message.role !== "assistant" || (message as { stopReason?: string }).stopReason === "error")) {
+				finalError = `${finalError}\n\n${formatMissingParentProviderDiagnostic({ agent: input.launch.config.agent, model: input.launch.session.model, provider: input.parentExtensionProvider, capabilityCeiling: input.launch.toolPlan.capabilityCeiling })}`;
 			}
 			const forcedDrainAfterFinalSuccess = (forced || forcedTermination) && (cleanTerminalAssistantStopReceived || agentSettledReceived) && !finalError;
 			const forcedDrainAfterEmptyTerminal = forcedDrainAfterFinalSuccess && hasEmptyTerminalAssistantResponse(messages);
@@ -691,16 +704,21 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 					return;
 				}
 				session = created;
+				const lostProvider = input.parentExtensionProvider;
+				if (lostProvider && created.modelId?.startsWith(`${lostProvider}/`) && created.claimedProvider !== lostProvider) {
+					const subject = input.launch.config.agent ? `Agent '${input.launch.config.agent}'` : "This subagent";
+					console.warn(`[pi-subagents] ${subject} runs '${created.modelId}' without the extension that registers provider '${lostProvider}' in the parent, so its requests go through the '${lostProvider}' provider Pi has without that extension (built in or from models.json).`);
+				}
 				if (created.contextWindow !== undefined) input.onContextWindow?.(created.contextWindow);
 				const steer = created.steer.bind(created);
 				const followUp = created.followUp.bind(created);
 				created.steer = async (text) => {
+					await steer(text);
 					if (cleanTerminalAssistantStopReceived || agentSettledReceived) queuedDrainHold = true;
-					return steer(text);
 				};
 				created.followUp = async (text) => {
+					await followUp(text);
 					if (cleanTerminalAssistantStopReceived || agentSettledReceived) queuedDrainHold = true;
-					return followUp(text);
 				};
 				unsubscribe = created.subscribe(processEvent);
 				input.registerWatchdogStatus?.((event) => processEvent(event as unknown as ChildSessionEvent));
@@ -720,13 +738,16 @@ export function runChildSession(input: RunChildSessionInput): Promise<RunChildSe
 					} catch (steerError) {
 						const index = acceptedSteers.indexOf(accepted);
 						if (index >= 0) acceptedSteers.splice(index, 1);
-						return { state: "failed", message: steerError instanceof Error ? steerError.message : String(steerError) };
+						return { state: "failed", failureKind: "rejected", message: steerError instanceof Error ? steerError.message : String(steerError) };
 					}
 					return queued;
 				});
-				if (interrupted || timedOut || stopped) abortChild();
-				messageBaseline = created.messages.length;
-				await created.prompt(input.prompt);
+				if (interrupted || timedOut || stopped) {
+					abortChild();
+				} else {
+					messageBaseline = created.messages.length;
+					await created.prompt(input.prompt);
+				}
 				// A structured child that finished normally without calling structured_output gets one more turn (#2997).
 				if (input.launch.session.runtime.structuredOutput
 					&& !structuredOutputToolInvoked

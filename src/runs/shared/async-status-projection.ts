@@ -64,6 +64,8 @@ export interface AsyncStatusSnapshotNode {
 	updatedAt?: number;
 	endedAt?: number;
 	activity?: AsyncStatusSnapshotActivity;
+	progressText?: string;
+	progressUpdatedAt?: number;
 	/** Step nodes only: the agent the child runs as, and the model and thinking level it reports. */
 	agent?: string;
 	model?: string;
@@ -260,6 +262,8 @@ function projectStep(step: AsyncJobStep | NestedStepSummary, index: number, dept
 	const activity = activityFor(step, ctx);
 	const { id, label } = stepIdentity(step, index, ctx);
 	const agent = publicOptionalText(step.agent, ctx.caps.maxStringLength);
+	const progressText = publicOptionalText(step.progressText, ctx.caps.maxStringLength);
+	const progressUpdatedAt = publicTime(step.progressUpdatedAt);
 	const node: AsyncStatusSnapshotNode = {
 		id,
 		kind: "step",
@@ -269,6 +273,8 @@ function projectStep(step: AsyncJobStep | NestedStepSummary, index: number, dept
 		...(updatedAt !== undefined ? { updatedAt } : {}),
 		...(terminalState(state) && endedAt !== undefined ? { endedAt } : {}),
 		...(activity ? { activity } : {}),
+		...(progressText ? { progressText } : {}),
+		...(progressUpdatedAt !== undefined ? { progressUpdatedAt } : {}),
 	};
 	if (agent) node.agent = agent;
 	setStepModel(node, ctx, step);
@@ -421,6 +427,10 @@ function projectMaterializedStep(step: AsyncJobStep, index: number, child: Async
 	const selfActivity = selfStep ? activityFor(selfStep, ctx) : undefined;
 	const activity = laneActivity || selfActivity || live.activity ? { ...laneActivity, ...selfActivity, ...live.activity } : undefined;
 	const node: AsyncStatusSnapshotNode = { ...live, id, kind: "step", label };
+	const progressText = publicOptionalText(selfStep?.progressText ?? step.progressText, ctx.caps.maxStringLength);
+	const progressUpdatedAt = publicTime(selfStep?.progressUpdatedAt ?? step.progressUpdatedAt);
+	if (progressText) node.progressText = progressText;
+	if (progressUpdatedAt !== undefined) node.progressUpdatedAt = progressUpdatedAt;
 	const agent = publicOptionalText(selfStep?.agent || step.agent, ctx.caps.maxStringLength);
 	if (agent) node.agent = agent;
 	if (activity) node.activity = activity;
@@ -592,6 +602,27 @@ function projectWorkflowGraphRow(node: WorkflowGraphSnapshot["nodes"][number], p
 		state: workflowGraphRowState(node.status),
 		...(preflight ? { preflight } : {}),
 	};
+}
+
+/**
+ * Child run id -> the workflow run whose `workflowChildren` lists it. A reload stops a workflow run and
+ * continues it as a new one, while the child keeps the stopped run's id, so the run that lists a child is
+ * the authority for the card it belongs under.
+ */
+export function workflowChildOwners(jobs: Iterable<AsyncJobState>): Map<string, string> {
+	const owners = new Map<string, string>();
+	for (const job of jobs) {
+		if (job.mode !== "workflow") continue;
+		for (const child of job.workflowChildren?.children ?? []) {
+			if (typeof child.runId === "string" && child.runId) owners.set(child.runId, job.asyncId);
+		}
+	}
+	return owners;
+}
+
+/** The workflow run a delegated run belongs to: the run that lists it, else the id it was launched under. */
+export function workflowOwnerRunId(runId: string, parentWorkflowRunId: string | undefined, owners: ReadonlyMap<string, string>): string | undefined {
+	return owners.get(runId) ?? parentWorkflowRunId;
 }
 
 /** Project authoritative workflow facts into compact rows, annotated by preflight hints. */

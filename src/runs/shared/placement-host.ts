@@ -8,12 +8,16 @@ import { getAgentDir } from "../../shared/utils.ts";
 export type PlacementRunState = "ready" | "working" | "blocked" | "settled" | "unknown";
 export type PlacementAgentKind = "pi" | "claude" | "cursor" | "codex";
 export interface PlacementOwnedPane { workspaceId: string; tabId: string; paneId: string }
+export interface PlacementOwnedRun { runId: string; terminalId?: string; agentName?: string }
 export interface PlacementBridgeIdentity { runId?: string; nativeSessionId?: string; packageVersion?: string; protocol?: number; evidenceCursor?: number; evidenceFloor?: number }
 export type PlacementEvidenceProof = { ok: true; cursor: number } | { ok: false; reason: string };
 export type PlacementReconnectCheck = { ok: true; state: PlacementRunState; paneId: string; cursor: number } | { ok: false; reason: string };
 export interface PlacementStartOptions { timeoutMs?: number; pollMs?: number; clock?: { now(): number; wait(ms: number): Promise<void> } }
+/** `stopped` ends a pending prompt retry once the run is aborted or disposed, so a refused prompt is never sent after that. */
+export interface PlacementPromptOptions extends PlacementStartOptions { stopped?: () => boolean }
 /** What to start in a new pane; the pane is created in the machine's cwd with this environment. */
-export interface PlacementLaunchRequest { kind: PlacementAgentKind; name: string; args: string[]; environment?: Record<string, string> }
+/** `title` is a human-readable tab title (the child's session name); hosts that title tabs use it over their run-id default. */
+export interface PlacementLaunchRequest { kind: PlacementAgentKind; name: string; title?: string; args: string[]; environment?: Record<string, string> }
 export interface PlacementCommandOptions { timeout?: number; maxBuffer?: number }
 export interface PlacementCommandResult { status: number | null; stdout: string; stderr: string; error?: Error }
 export interface PlacementSocketForward { socketPath: string; close(): Promise<void> }
@@ -34,12 +38,12 @@ export interface PlacementPaneHost<C extends PlacementSockets = PlacementSockets
 	sessionOf(connection: C): string | null;
 	/** Create the pane and start the agent in it; call onPane after the pane exists and before the agent starts. */
 	launch(connection: C, machine: PlacementMachineReference, runId: string, runtimeDir: string, request: PlacementLaunchRequest, onPane: (owned: PlacementOwnedPane) => Promise<void>, options?: PlacementStartOptions): Promise<{ owned: PlacementOwnedPane; terminalId: string }>;
-	prompt(connection: C, identity: HerdrRunIdentity, text: string): Promise<void>;
+	prompt(connection: C, identity: HerdrRunIdentity, text: string, options?: PlacementPromptOptions): Promise<void>;
 	subscribe(connection: C, paneId: string, listener: (event: unknown) => void, onDisconnect: (error: Error) => void): Promise<() => void>;
 	paneEvent(event: unknown, fallback: PlacementRunState): { terminalId: unknown; paneId: unknown; state: PlacementRunState } | undefined;
 	panes(connection: C, identity: HerdrRunIdentity): Promise<P>;
 	reconcile(identity: HerdrRunIdentity, panes: P, proveEvidence: () => PlacementEvidenceProof): PlacementReconnectCheck;
-	closeOwnedPane(connection: C, owned: PlacementOwnedPane, terminalId: string | undefined, agentName: string | undefined): Promise<void>;
+	closeOwnedPane(connection: C, owned: PlacementOwnedPane, run: PlacementOwnedRun): Promise<void>;
 }
 
 const HERDR_ALLOCATION_LOCK_TIMEOUT_MS = 10_000, HERDR_ALLOCATION_LOCK_POLL_MS = 25;
