@@ -1,0 +1,13 @@
+{
+  "name": "native-child-context-verification",
+  "private": true,
+  "type": "module",
+  "description": "Fork-only verification for the native child context change; not part of the upstream PR.",
+  "scripts": {
+    "test": "node --experimental-strip-types --test properties/*.test.ts",
+    "lean": "cd lean && lake build"
+  },
+  "devDependencies": {
+    "fast-check": "4.11.0"
+  }
+}
