@@ -35,11 +35,18 @@ Each requirement names the place that proves it:
 | LDR-3 | When any member other than `reload` is read, the composed loader shall return the delegate's member, with functions bound to the delegate. | P |
 | LDR-4 | Where no controller is given, the composed loader shall behave like the old inline sequence: `reload`, then the required-extension checks (load errors, then provider flush, then presence). Errors and their messages shall be the same. | P (bisimulation S4; see the note on check order) |
 
-Note on LDR-4: the old code ran the presence check *after* `flushQueuedProviderRegistrations`.
-The new `validate` runs both checks inside `reload()`, before the flush. When a required
-extension is missing and also queues a provider registration, the observable order differs.
-The bisimulation harness (S4) must either show that this cannot be observed, or record it as
-the one intended difference in the PR body.
+Note on LDR-4: f4baf471 moved the presence check into `validate`, before the provider flush.
+That changed the first-open error order, and upstream's test "rejects a required
+provider-registration failure before requested-model resolution" caught it. 28ec721d restores
+the old order on the first open: load errors, then the flush, then presence. Every later reload
+checks load errors and presence inside `reload()`. The bisimulation harness (S4) must show that
+the first open now matches upstream's trace exactly.
+
+Property tests live in `properties/` (`npm test` in this directory; set `FC_NUM_RUNS` to
+change the number of runs):
+- `host.test.ts`: NCC-1..10, as a refinement check against a TypeScript port of the Lean `step`;
+- `query.test.ts`: QRY-1..5;
+- `loader.test.ts`: LDR-1..3.
 
 ## Consumer query (`getNativeChildContext`)
 

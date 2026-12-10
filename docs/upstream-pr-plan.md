@@ -136,10 +136,54 @@ S0 run on irbestation (2026-12-10, `l12/sync-upstream-3460` ff5a122f vs upstream
     before requested-model resolution", which is the LDR-4 ordering difference in SPEC.md
     (the presence check now runs before the provider flush).
 
+S0 rerun on irbestation after 28ec721d (fixes in §3a):
+- typecheck and lint: green.
+- `test:unit`: 16 failures. All 15 baseline failures are among them, plus "reports a repeated
+  child follow-up as existing" (a 10 s wait). That test passes on the Mac. It is being re-run
+  on irbestation to tell whether it is flaky.
+- `test:integration`: 9 failures, all of them in the baseline set. The baseline itself has 17
+  failures there, which vary with load.
+
+### 3a. Fixes on `l12/sync-upstream-3460`
+
+- ff5a122f: import `createRequiredChildExtensionIdentity` as a value.
+- 28ec721d: restore three upstream changes that the a6cae929 merge dropped:
+  - `disposeChildSession`;
+  - the `register_mcp_server` exemption;
+  - the first-open check order: presence after the provider flush.
+
+  It also lists `./native-child-context` in the published-entrypoint test.
+
+Each of these hunks belongs in the upstream PR, as part of f4baf471 rebased onto upstream.
+
 ## 4. Increments
 
-1. **This increment:** plan, S0 repair, S1 EARS spec, and the Lean 4 model with the
-   invariant theorems (S2).
-2. fast-check properties and the bisimulation harness (S3, S4), plus fuzzing (S5).
-3. Stryker (S6) and performance (S7).
-4. Narrowing and the PR package (S8), then the operator decision.
+1. **Done:**
+   - plan;
+   - S0 fixes;
+   - S1 EARS spec (`verification/native-child-context/SPEC.md`);
+   - S2 Lean 4 model with 9 theorems and the reachable-state invariant; `lake build` is green
+     with no `sorry`, and the only axioms are `propext` and `Quot.sound`;
+   - S3 fast-check properties. All 10 pass at 1k and 20k runs. The host refinement test caught
+     a seeded model mutant and shrank it to 3 commands.
+2. **Next, S4 bisimulation:**
+   - drive the real `createDefaultChildSessionFactory` from upstream aaddb33d and from this
+     branch with one fake SDK (the `releasedByHost` pattern in
+     `test/unit/child-session-resource-cleanup.test.ts`);
+   - use generated extension lists, load errors, required paths, queued providers and reload
+     counts, with `nativeChildContext` unset;
+   - record the trace of loader calls, thrown messages, `onExtensionError` events and
+     disposals, and require the two traces to be equal.
+3. **Next, S5 fuzzing:**
+   - `fc.anything()` and fast-check's `fc.json()` as `extensionBindings`, through
+     `normalizeExtensionBindings` and the query snapshot. The properties are: no crash except
+     the documented `Error`s, idempotent normalization, and the JSON size and depth limits;
+   - a 10-minute Jazzer.js run on the same entry points, as a tmux job on irbestation.
+4. **Next, S6 mutation testing:**
+   - StrykerJS with the command runner on `node --test`, mutating the three new source files;
+   - two test sets: upstream-style tests alone (unit and integration native-child-context),
+     then those plus the properties;
+   - target a score of at least 80%, and record or kill every survivor. Run it as a tmux job on
+     irbestation.
+5. S7 performance, then S8 the narrowed PR package, then the operator decision on the
+   upstream issue.
