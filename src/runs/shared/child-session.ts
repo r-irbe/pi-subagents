@@ -23,7 +23,9 @@ import { getAgentDir, PI_CODING_AGENT_PACKAGE_ROOT_ENV } from "../../shared/util
 import { resolvePackageSubpath } from "../background/runner-aliases.ts";
 import { PI_CODING_AGENT_PACKAGE, resolveHostPiPackageRoot } from "./pi-spawn.ts";
 import type { ChildRuntimeConfig } from "./child-runtime-config.ts";
-import { createRequiredChildExtensionIdentity, type RequiredChildExtensionSnapshot } from "../../shared/required-child-extensions.ts";
+import type { ExtensionBindings } from "./extension-bindings.ts";
+import { childContextResourceLoader, nativeChildContextExtension } from "./native-child-context.ts";
+import type { RequiredChildExtensionSnapshot } from "../../shared/required-child-extensions.ts";
 import type { PlacementMachineReference, HerdrRemoteGitStatus } from "../../shared/types.ts";
 
 export interface ChildSessionEvent {
@@ -66,6 +68,8 @@ export type ChildSessionStorage =
 	| { kind: "memory" };
 
 export interface ChildSessionLaunch {
+	/** Native launch ownership, separate from legacy process environment transport. */
+	nativeChildContext?: { host: "parent" | "runner"; extensionBindings?: ExtensionBindings };
 	cwd: string;
 	/** The child's session name; a pane-placed child's terminal tab shows it. */
 	tabTitle?: string;
@@ -228,10 +232,12 @@ const PI_UNICODE_SPACES = new RegExp("[\\u00A0\\u2000-\\u200A\\u202F\\u205F\\u30
  *  the child prompt, and the boundary hook appends the child boundary after every
  *  extension has added its prompt sections. Every other extension keeps its order. */
 function orderChildPromptHooks<T extends { extensions: Array<{ path: string }> }>(result: T): T {
+	const contextPath = "<inline:pi-subagents:native-child-context>";
+	const context = result.extensions.filter(({ path }) => path === contextPath);
 	const runtime = result.extensions.filter(({ path }) => path === CHILD_PROMPT_RUNTIME_EXTENSION_PATH);
 	const boundary = result.extensions.filter(({ path }) => path === CHILD_PROMPT_BOUNDARY_EXTENSION_PATH);
-	const others = result.extensions.filter(({ path }) => path !== CHILD_PROMPT_RUNTIME_EXTENSION_PATH && path !== CHILD_PROMPT_BOUNDARY_EXTENSION_PATH);
-	return { ...result, extensions: [...runtime, ...others, ...boundary] };
+	const others = result.extensions.filter(({ path }) => path !== contextPath && path !== CHILD_PROMPT_RUNTIME_EXTENSION_PATH && path !== CHILD_PROMPT_BOUNDARY_EXTENSION_PATH);
+	return { ...result, extensions: [...context, ...runtime, ...others, ...boundary] };
 }
 
 /** Ambient bash overrides keep their original backend and priority. */
@@ -389,7 +395,7 @@ function missingBuiltinMcpTools(session: { getAllTools(): Array<{ name: string }
 	return names.filter((name) => !active.has(name) || !direct.has(name));
 }
 
-function flushQueuedProviderRegistrations(loader: InstanceType<PiCodingAgentModule["DefaultResourceLoader"]>, modelRuntime: ModelRuntimeInstance, onError: ((error: ChildSessionExtensionError) => void) | undefined, isRequiredSource: (extensionPath: string) => boolean): { claimedProviderIds: Set<string>; registered: boolean } {
+function flushQueuedProviderRegistrations(loader: Pick<InstanceType<PiCodingAgentModule["DefaultResourceLoader"]>, "getExtensions">, modelRuntime: ModelRuntimeInstance, onError: ((error: ChildSessionExtensionError) => void) | undefined, isRequiredSource: (extensionPath: string) => boolean): { claimedProviderIds: Set<string>; registered: boolean } {
 	const claimedProviderIds = new Set<string>();
 	if (!("getExtensions" in loader) || typeof loader.getExtensions !== "function") return { claimedProviderIds, registered: false };
 	const { runtime } = loader.getExtensions();
@@ -569,7 +575,11 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 			const isRequiredSource = (extensionPath: string) => requiredPaths.size > 0 && requiredExtensionIdentity(
 				resolvedExtensionPaths.get(extensionPath) ?? extensionPath.replace(PI_UNICODE_SPACES, " "),
 			) !== undefined;
-			const loader = new pi.DefaultResourceLoader({
+			const nativeContext = launch.nativeChildContext
+				? nativeChildContextExtension(launch.runtime, launch.nativeChildContext.host, launch.nativeChildContext.extensionBindings, pi.createEventBus())
+				: undefined;
+			const delegateLoader = new pi.DefaultResourceLoader({
+				...(nativeContext ? { eventBus: nativeContext.eventBus } : {}),
 				cwd: launch.cwd,
 				agentDir,
 				settingsManager,
@@ -581,14 +591,24 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				noThemes: true,
 				noContextFiles: launch.noContextFiles,
 				additionalExtensionPaths: builtinMcp ? [...launch.extensionPaths, "builtin:mcp"] : launch.extensionPaths,
-				extensionFactories: [...launch.hooks, ...(commands ? [{ name: "pi-subagents:commands", factory: (api: ExtensionAPI) => {
-					api.registerTool(commands.wrap(pi.createBashTool(launch.cwd, { commandPrefix: settingsManager.getShellCommandPrefix(), shellPath: settingsManager.getShellPath() }) as ToolDefinition));
+				extensionFactories: [...(nativeContext ? [nativeContext] : []), ...launch.hooks, ...(commands ? [{ name: "pi-subagents:commands", factory: (api: ExtensionAPI) => {
+					api.registerTool(commands.wrap(pi.createBashTool(launch.cwd, { commandPrefix: settingsManager.getShellCommandPrefix(), shellPath: settingsManager.getShellPath() }) as unknown as ToolDefinition));
 					api.registerTool(commands.tool());
 				} }] : []), ...codemode, ...(builtinMcp ? [builtinMcp] : [])],
 				extensionsOverride: (result) => orderChildPromptHooks(prioritizeChildCommandRuntime(result)),
 				...(launch.systemPrompt !== undefined ? { systemPrompt: launch.systemPrompt } : {}),
 				// An empty list stops Pi from filling the slot with the operator's APPEND_SYSTEM.md (#2960).
 				appendSystemPrompt: launch.appendSystemPrompt !== undefined ? [launch.appendSystemPrompt] : [],
+			});
+			const loader = childContextResourceLoader(delegateLoader, nativeContext, () => {
+				if (requiredPaths.size === 0) return;
+				const result = delegateLoader.getExtensions();
+				for (const extension of result.extensions) resolvedExtensionPaths.set(extension.path, extension.resolvedPath);
+				const errors = result.errors.filter(({ path }) => isRequiredSource(path));
+				if (errors.length) throw new Error(`Required child extension failed to load: ${errors.map(({ path, error }) => `${path}: ${error}`).join("; ")}`);
+				const loaded = new Set(result.extensions.map(({ resolvedPath }) => requiredExtensionIdentity(resolvedPath)));
+				const missing = [...requiredPaths].filter((extensionPath) => !loaded.has(requiredExtensionIdentity(extensionPath)));
+				if (missing.length) throw new Error(`Required child extension failed to load: ${missing.join(", ")}`);
 			});
 			// pi's own hosts emit `session_shutdown` before disposing a session so the
 			// extensions loaded into it (ambient extensions included) release their
@@ -607,23 +627,15 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				} catch (error) {
 					launch.onExtensionError?.({ extensionPath: "<session>", event: "session_shutdown", error });
 				} finally {
-					disposeChildSession(session);
+					session.dispose();
+					nativeContext?.dispose();
 				}
 			};
 			let inheritedProviders = new Set<string>();
 			const openSession = async () => {
-				if (!resetExtensionCacheOnReload(loader) && (launch.ambientExtensions || launch.extensionPaths.length)) launch.onExtensionError?.({ extensionPath: "<loader>", event: "load", error: new Error("pi's extension cache reset is unavailable; extensions loaded into this child share module state with other sessions in this process.") });
+				if (!resetExtensionCacheOnReload(delegateLoader) && (launch.ambientExtensions || launch.extensionPaths.length)) launch.onExtensionError?.({ extensionPath: "<loader>", event: "load", error: new Error("pi's extension cache reset is unavailable; extensions loaded into this child share module state with other sessions in this process.") });
 				await loader.reload();
-				if (requiredPaths.size > 0) for (const extension of loader.getExtensions().extensions) resolvedExtensionPaths.set(extension.path, extension.resolvedPath);
-				const loadErrors = requiredPaths.size > 0
-					? loader.getExtensions().errors.filter(({ path }) => isRequiredSource(path)) : [];
-				if (loadErrors.length > 0) throw new Error(`Required child extension failed to load: ${loadErrors.map(({ path, error }) => `${path}: ${error}`).join("; ")}`);
 				const queued = flushQueuedProviderRegistrations(loader, modelRuntime, launch.onExtensionError, isRequiredSource);
-				if (requiredPaths.size > 0) {
-					const loadedIdentities = new Set(loader.getExtensions().extensions.map(({ resolvedPath }) => requiredExtensionIdentity(resolvedPath)));
-					const missing = [...requiredPaths].filter((extensionPath) => !loadedIdentities.has(requiredExtensionIdentity(extensionPath)));
-					if (missing.length) throw new Error(`Required child extension failed to load: ${missing.join(", ")}`);
-				}
 				if (launch.parentProviderRegistry) inheritedProviders = inheritParentProviders(modelRuntime, launch.parentProviderRegistry, queued.claimedProviderIds, launch.onExtensionError);
 				if (queued.registered || inheritedProviders.size > 0) {
 					try {
@@ -673,8 +685,10 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 					await session.bindExtensions({
 						mode: "print",
 						onError: (error) => {
-							// Pi's unconnected-MCP-server report means the server's tools are outside this child's tool contract, which the child can run without.
-							if (binding && error.event !== "register_mcp_server" && isRequiredSource(error.extensionPath)) requiredStartupErrors.push(`${error.extensionPath} (${error.event}): ${error.error}`);
+							if (isRequiredSource(error.extensionPath)) {
+								nativeContext?.unavailable();
+								if (binding) requiredStartupErrors.push(`${error.extensionPath} (${error.event}): ${error.error}`);
+							}
 							launch.onExtensionError?.({ extensionPath: error.extensionPath, event: error.event, error: error.error });
 						},
 					});
@@ -684,6 +698,8 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				} finally {
 					binding = false;
 				}
+				try { nativeContext?.assertActive(session.sessionId); }
+				catch (error) { await shutdownSession(session); throw error; }
 				if (requiredStartupErrors.length > 0) {
 					// Binding finished, so the other extensions' session_start handlers ran and may hold resources.
 					await shutdownSession(session);
@@ -695,6 +711,9 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				const restoreEnv = applyProcessEnv(launch.processEnv);
 				try {
 					return await openSession();
+				} catch (error) {
+					nativeContext?.dispose();
+					throw error;
 				} finally {
 					if (launch.restoreProcessEnv) restoreEnv();
 				}

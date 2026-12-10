@@ -2,6 +2,10 @@
 
 Public seams for other Pi extensions and host integrations: the in-process RPC, the structured delegation API, launch preflight, capability ceilings, the background-work provider contract, and the Herdr integration.
 
+## Native child lifecycle context
+
+The unreleased `pi-subagents/native-child-context` query exposes a defensive launch-owned binding snapshot during the actual native child's active lifecycle. Read [Native child context](native-child-context.md) for the typed API, direct event protocol, startup ordering, reload/shutdown semantics and trusted-host boundary. The per-child host controller responds with explicit mandatory-unavailable before activation and after readiness loss, including failed reload; the helper throws rather than returning ordinary-root absence. Active replies include host `generation` and runtime `lifecycleId`. Required-extension admission is separate; the marker alone cannot guard absent consumers. Supported isolated validation and independent acceptance remain gates. Environment transport alone is not native lifecycle provenance.
+
 ## Trusted workflow resources
 
 Loaded trusted TypeScript extensions can import `registerWorkflowResource` from `pi-subagents/workflow-resources`. This subpath does not load the main extension and exposes no resolver or permit constructor. Its exported types are `RegisterWorkflowResourceInput`, `WorkflowResourceDefinition`, and `WorkflowResourceRegistration`:
