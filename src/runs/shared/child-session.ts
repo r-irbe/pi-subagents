@@ -25,7 +25,7 @@ import { PI_CODING_AGENT_PACKAGE, resolveHostPiPackageRoot } from "./pi-spawn.ts
 import type { ChildRuntimeConfig } from "./child-runtime-config.ts";
 import type { ExtensionBindings } from "./extension-bindings.ts";
 import { childContextResourceLoader, nativeChildContextExtension } from "./native-child-context.ts";
-import type { RequiredChildExtensionSnapshot } from "../../shared/required-child-extensions.ts";
+import { createRequiredChildExtensionIdentity, type RequiredChildExtensionSnapshot } from "../../shared/required-child-extensions.ts";
 import type { PlacementMachineReference, HerdrRemoteGitStatus } from "../../shared/types.ts";
 
 export interface ChildSessionEvent {
