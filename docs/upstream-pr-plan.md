@@ -122,6 +122,20 @@ fix/native-child-context") does not typecheck:
 The sync branch repairs this import. Merging it into fork `main` waits for the full suite to
 be green.
 
+S0 run on irbestation (2026-12-10, `l12/sync-upstream-3460` ff5a122f vs upstream aaddb33d, same host):
+- typecheck and lint are green on both.
+- `test:unit`: sync 21 failures, base 15. The 15 base failures are environmental, and the sync
+  run fails those same 15.
+- `test:integration`: 17 failures on both, the same set.
+- The 8 failures only on sync reproduce on the Mac, and pass on base. They come from f4baf471
+  meeting newer upstream code, so `main` is **not** merged yet:
+  - `package-manifest`: the published extension API entrypoints test;
+  - `child-session-queued` (3);
+  - `child-session-resource-cleanup` (1);
+  - `nested-control` (5). Among them is "rejects a required provider-registration failure
+    before requested-model resolution", which is the LDR-4 ordering difference in SPEC.md
+    (the presence check now runs before the provider flush).
+
 ## 4. Increments
 
 1. **This increment:** plan, S0 repair, S1 EARS spec, and the Lean 4 model with the
