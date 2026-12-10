@@ -592,7 +592,7 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				noContextFiles: launch.noContextFiles,
 				additionalExtensionPaths: builtinMcp ? [...launch.extensionPaths, "builtin:mcp"] : launch.extensionPaths,
 				extensionFactories: [...(nativeContext ? [nativeContext] : []), ...launch.hooks, ...(commands ? [{ name: "pi-subagents:commands", factory: (api: ExtensionAPI) => {
-					api.registerTool(commands.wrap(pi.createBashTool(launch.cwd, { commandPrefix: settingsManager.getShellCommandPrefix(), shellPath: settingsManager.getShellPath() }) as unknown as ToolDefinition));
+					api.registerTool(commands.wrap(pi.createBashTool(launch.cwd, { commandPrefix: settingsManager.getShellCommandPrefix(), shellPath: settingsManager.getShellPath() }) as ToolDefinition));
 					api.registerTool(commands.tool());
 				} }] : []), ...codemode, ...(builtinMcp ? [builtinMcp] : [])],
 				extensionsOverride: (result) => orderChildPromptHooks(prioritizeChildCommandRuntime(result)),
@@ -606,10 +606,16 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				for (const extension of result.extensions) resolvedExtensionPaths.set(extension.path, extension.resolvedPath);
 				const errors = result.errors.filter(({ path }) => isRequiredSource(path));
 				if (errors.length) throw new Error(`Required child extension failed to load: ${errors.map(({ path, error }) => `${path}: ${error}`).join("; ")}`);
-				const loaded = new Set(result.extensions.map(({ resolvedPath }) => requiredExtensionIdentity(resolvedPath)));
+				// The first open checks presence after the provider flush, so a required provider's own registration error is reported first.
+				if (firstOpenDone) assertRequiredExtensionsPresent();
+			});
+			let firstOpenDone = false;
+			const assertRequiredExtensionsPresent = () => {
+				if (requiredPaths.size === 0) return;
+				const loaded = new Set(delegateLoader.getExtensions().extensions.map(({ resolvedPath }) => requiredExtensionIdentity(resolvedPath)));
 				const missing = [...requiredPaths].filter((extensionPath) => !loaded.has(requiredExtensionIdentity(extensionPath)));
 				if (missing.length) throw new Error(`Required child extension failed to load: ${missing.join(", ")}`);
-			});
+			};
 			// pi's own hosts emit `session_shutdown` before disposing a session so the
 			// extensions loaded into it (ambient extensions included) release their
 			// watchers, servers, and timers. Do the same, then dispose.
@@ -627,7 +633,7 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				} catch (error) {
 					launch.onExtensionError?.({ extensionPath: "<session>", event: "session_shutdown", error });
 				} finally {
-					session.dispose();
+					disposeChildSession(session);
 					nativeContext?.dispose();
 				}
 			};
@@ -636,6 +642,8 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 				if (!resetExtensionCacheOnReload(delegateLoader) && (launch.ambientExtensions || launch.extensionPaths.length)) launch.onExtensionError?.({ extensionPath: "<loader>", event: "load", error: new Error("pi's extension cache reset is unavailable; extensions loaded into this child share module state with other sessions in this process.") });
 				await loader.reload();
 				const queued = flushQueuedProviderRegistrations(loader, modelRuntime, launch.onExtensionError, isRequiredSource);
+				assertRequiredExtensionsPresent();
+				firstOpenDone = true;
 				if (launch.parentProviderRegistry) inheritedProviders = inheritParentProviders(modelRuntime, launch.parentProviderRegistry, queued.claimedProviderIds, launch.onExtensionError);
 				if (queued.registered || inheritedProviders.size > 0) {
 					try {
@@ -685,7 +693,8 @@ export function createDefaultChildSessionFactory(options: DefaultChildSessionFac
 					await session.bindExtensions({
 						mode: "print",
 						onError: (error) => {
-							if (isRequiredSource(error.extensionPath)) {
+							// Pi's unconnected-MCP-server report means the server's tools are outside this child's tool contract, which the child can run without.
+							if (error.event !== "register_mcp_server" && isRequiredSource(error.extensionPath)) {
 								nativeContext?.unavailable();
 								if (binding) requiredStartupErrors.push(`${error.extensionPath} (${error.event}): ${error.error}`);
 							}
