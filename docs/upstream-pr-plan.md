@@ -139,10 +139,14 @@ S0 run on irbestation (2026-12-10, `l12/sync-upstream-3460` ff5a122f vs upstream
 S0 rerun on irbestation after 28ec721d (fixes in §3a):
 - typecheck and lint: green.
 - `test:unit`: 16 failures. All 15 baseline failures are among them, plus "reports a repeated
-  child follow-up as existing" (a 10 s wait). That test passes on the Mac. It is being re-run
-  on irbestation to tell whether it is flaky.
+  child follow-up as existing" (a 10 s wait). That test is flaky: it fails 1 of 5 runs on
+  upstream base and passes 5 of 5 on sync.
 - `test:integration`: 9 failures, all of them in the baseline set. The baseline itself has 17
   failures there, which vary with load.
+
+The supervisor approved "no failures beyond the upstream baseline" as green (D-113). The
+branch was merged into fork `main` with `--no-ff` as db7f5ecf (tree identical to 28ec721d;
+`tsc` green on `main`).
 
 ### 3a. Fixes on `l12/sync-upstream-3460`
 
