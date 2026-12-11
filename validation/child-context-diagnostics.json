@@ -1,0 +1,839 @@
+{
+  "compiler": "5.9.3",
+  "baseline": [
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'declarationsEqual'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentSystemMessage'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'toToolDeclaration'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'SystemMessage'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 134
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'name' implicitly has an 'any' type.",
+      "line": 134
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'declaration' implicitly has an 'any' type.",
+      "line": 135
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"context_with_system\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 633
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 7006,
+      "message": "Parameter 'event' implicitly has an 'any' type.",
+      "line": 633
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2339,
+      "message": "Property 'sections' does not exist on type 'BuildSystemPromptOptions'.",
+      "line": 808
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 18048,
+      "message": "'event.systemPromptOptions.selectedTools' is possibly 'undefined'.",
+      "line": 809
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2339,
+      "message": "Property 'sections' does not exist on type 'BuildSystemPromptOptions'.",
+      "line": 811
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n  Type 'AssistantMessage' is not assignable to type 'AgentMessage'.\n    Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage'.\n      Types of property 'diagnostics' are incompatible.\n        Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined'.\n          Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]'.\n            Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic'.\n              Types of property 'details' are incompatible.\n                Type 'Record<string, unknown> | undefined' is not assignable to type 'JsonObject | undefined'.\n                  Type 'Record<string, unknown>' is not assignable to type 'JsonObject'.\n                    'string' index signatures are incompatible.\n                      Type 'unknown' is not assignable to type 'JsonValue'.",
+      "line": 1175
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2724,
+      "message": "'\"@earendil-works/pi-coding-agent\"' has no exported member named 'AgentBeforeSettleEvent'. Did you mean 'AgentSettledEvent'?",
+      "line": 5
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-coding-agent\"' has no exported member 'AgentBeforeSettleEventResult'.",
+      "line": 5
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 906
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 909
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'part' implicitly has an 'any' type.",
+      "line": 910
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 954
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"agent_before_settle\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 954
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 974
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 974
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2724,
+      "message": "'\"@earendil-works/pi-coding-agent\"' has no exported member named 'AgentBeforeSettleEvent'. Did you mean 'AgentSettledEvent'?",
+      "line": 12
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-coding-agent\"' has no exported member 'AgentBeforeSettleEventResult'.",
+      "line": 12
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 1043
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 1050
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'part' implicitly has an 'any' type.",
+      "line": 1051
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2322,
+      "message": "Type 'void | undefined' is not assignable to type '(() => void) | undefined'.\n  Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 1086
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"agent_before_settle\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 1086
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2367,
+      "message": "This comparison appears to be unintentional because the types '\"user\" | \"assistant\" | \"toolResult\" | \"system\"' and '\"custom\"' have no overlap.",
+      "line": 1104
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'customType' does not exist on type 'never'.",
+      "line": 1104
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1105
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1107
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1107
+    },
+    {
+      "file": "src/runs/foreground/prompt-audit.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 72
+    },
+    {
+      "file": "src/runs/foreground/prompt-audit.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 94
+    },
+    {
+      "file": "src/runs/shared/child-commands.ts",
+      "code": 2339,
+      "message": "Property 'isError' does not exist on type 'AgentToolResult<unknown>'.",
+      "line": 150
+    },
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2345,
+      "message": "Argument of type 'Agent' is not assignable to parameter of type '{ streamFunction: StreamFn; }'.\n  Types of property 'streamFunction' are incompatible.\n    Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn'.\n      Types of parameters 'model' and 'model' are incompatible.\n        Type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Api>' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resol...'.\n          Types of property 'compat' are incompatible.\n            Type 'OpenAICompletionsCompat | MistralConversationsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.\n              Type 'MistralConversationsCompat' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.",
+      "line": 630
+    },
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2322,
+      "message": "Type 'AgentMessage[]' is not assignable to type 'readonly AgentMessage[]'.\n  Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n    Type 'AssistantMessage' is not assignable to type 'AgentMessage'.\n      Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage'.\n        Types of property 'diagnostics' are incompatible.\n          Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined'.\n            Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]'.\n              Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic'.\n                Types of property 'details' are incompatible.\n                  Type 'Record<string, unknown> | undefined' is not assignable to type 'JsonObject | undefined'.\n                    Type 'Record<string, unknown>' is not assignable to type 'JsonObject'.\n                      'string' index signatures are incompatible.\n                        Type 'unknown' is not assignable to type 'JsonValue'.",
+      "line": 706
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'declarationsEqual'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentSystemMessage'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentTools'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'SystemMessage'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'TranscriptMessages'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 18048,
+      "message": "'options.contextFiles' is possibly 'undefined'.",
+      "line": 242
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 18048,
+      "message": "'options.skills' is possibly 'undefined'.",
+      "line": 243
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 300
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2345,
+      "message": "Argument of type 'T' is not assignable to parameter of type '{ timestamp?: unknown; }'.\n  Type '{ role: string; }' has no properties in common with type '{ timestamp?: unknown; }'.",
+      "line": 304
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 339
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2345,
+      "message": "Argument of type '{}' is not assignable to parameter of type 'string'.",
+      "line": 344
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 387
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 388
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 392
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 392
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2339,
+      "message": "Property 'sessionAffinityFormat' does not exist on type 'AnthropicMessagesCompat'.",
+      "line": 425
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2339,
+      "message": "Property 'buildSessionProjection' does not exist on type 'ReadonlySessionManager'.",
+      "line": 719
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 446
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 459
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 460
+    },
+    {
+      "file": "src/slash/slash-commands.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.\n  Property 'queryTerminalColors' is missing in type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' but required in type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.",
+      "line": 825
+    },
+    {
+      "file": "src/slash/subagents-admin.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.\n  Property 'queryTerminalColors' is missing in type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' but required in type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.",
+      "line": 220
+    },
+    {
+      "file": "src/watchdog/permission-arbiter.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 98
+    },
+    {
+      "file": "src/watchdog/permission-arbiter.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 121
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 280
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2322,
+      "message": "Type '(_id: any, rawParams: any) => Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type '((toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<any> | undefined) => Promise<AgentToolResult<any>>) | ((toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<...> | undefined) => Promise<...>)'.\n  Type '(_id: any, rawParams: any) => Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type '(toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<any> | undefined) => Promise<AgentToolResult<any>>'.\n    Type 'Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type 'Promise<AgentToolResult<any>>'.\n      Type '{ content: { type: string; text: string; }[]; details: {}; }' is not assignable to type 'AgentToolResult<any>'.\n        Types of property 'content' are incompatible.\n          Type '{ type: string; text: string; }[]' is not assignable to type '(TextContent | ImageContent)[]'.\n            Type '{ type: string; text: string; }' is not assignable to type 'TextContent | ImageContent'.\n              Type '{ type: string; text: string; }' is not assignable to type 'TextContent'.\n                Types of property 'type' are incompatible.\n                  Type 'string' is not assignable to type '\"text\"'.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 7006,
+      "message": "Parameter '_id' implicitly has an 'any' type.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 7006,
+      "message": "Parameter 'rawParams' implicitly has an 'any' type.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 335
+    }
+  ],
+  "working": [
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'declarationsEqual'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentSystemMessage'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'toToolDeclaration'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'SystemMessage'.",
+      "line": 1
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 134
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'name' implicitly has an 'any' type.",
+      "line": 134
+    },
+    {
+      "file": "src/extension/declaration-pinning.ts",
+      "code": 7006,
+      "message": "Parameter 'declaration' implicitly has an 'any' type.",
+      "line": 135
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"context_with_system\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 633
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 7006,
+      "message": "Parameter 'event' implicitly has an 'any' type.",
+      "line": 633
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2339,
+      "message": "Property 'sections' does not exist on type 'BuildSystemPromptOptions'.",
+      "line": 808
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 18048,
+      "message": "'event.systemPromptOptions.selectedTools' is possibly 'undefined'.",
+      "line": 809
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2339,
+      "message": "Property 'sections' does not exist on type 'BuildSystemPromptOptions'.",
+      "line": 811
+    },
+    {
+      "file": "src/extension/index.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n  Type 'AssistantMessage' is not assignable to type 'AgentMessage'.\n    Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage'.\n      Types of property 'diagnostics' are incompatible.\n        Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined'.\n          Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]'.\n            Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic'.\n              Types of property 'details' are incompatible.\n                Type 'Record<string, unknown> | undefined' is not assignable to type 'JsonObject | undefined'.\n                  Type 'Record<string, unknown>' is not assignable to type 'JsonObject'.\n                    'string' index signatures are incompatible.\n                      Type 'unknown' is not assignable to type 'JsonValue'.",
+      "line": 1175
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2724,
+      "message": "'\"@earendil-works/pi-coding-agent\"' has no exported member named 'AgentBeforeSettleEvent'. Did you mean 'AgentSettledEvent'?",
+      "line": 5
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-coding-agent\"' has no exported member 'AgentBeforeSettleEventResult'.",
+      "line": 5
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 906
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 909
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 7006,
+      "message": "Parameter 'part' implicitly has an 'any' type.",
+      "line": 910
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 954
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"agent_before_settle\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 954
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 974
+    },
+    {
+      "file": "src/intercom/native-supervisor-channel.ts",
+      "code": 2322,
+      "message": "Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 974
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2724,
+      "message": "'\"@earendil-works/pi-coding-agent\"' has no exported member named 'AgentBeforeSettleEvent'. Did you mean 'AgentSettledEvent'?",
+      "line": 12
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-coding-agent\"' has no exported member 'AgentBeforeSettleEventResult'.",
+      "line": 12
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 1043
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'message' implicitly has an 'any' type.",
+      "line": 1050
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 7006,
+      "message": "Parameter 'part' implicitly has an 'any' type.",
+      "line": 1051
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2322,
+      "message": "Type 'void | undefined' is not assignable to type '(() => void) | undefined'.\n  Type 'void' is not assignable to type '(() => void) | undefined'.",
+      "line": 1086
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2769,
+      "message": "No overload matches this call.\n  The last overload gave the following error.\n    Argument of type '\"agent_before_settle\"' is not assignable to parameter of type '\"input\"'.",
+      "line": 1086
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2367,
+      "message": "This comparison appears to be unintentional because the types '\"user\" | \"assistant\" | \"toolResult\" | \"system\"' and '\"custom\"' have no overlap.",
+      "line": 1104
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'customType' does not exist on type 'never'.",
+      "line": 1104
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1105
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1107
+    },
+    {
+      "file": "src/runs/background/notify.ts",
+      "code": 2339,
+      "message": "Property 'content' does not exist on type 'never'.",
+      "line": 1107
+    },
+    {
+      "file": "src/runs/foreground/prompt-audit.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 72
+    },
+    {
+      "file": "src/runs/foreground/prompt-audit.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 94
+    },
+    {
+      "file": "src/runs/shared/child-commands.ts",
+      "code": 2339,
+      "message": "Property 'isError' does not exist on type 'AgentToolResult<unknown>'.",
+      "line": 150
+    },
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2345,
+      "message": "Argument of type 'Agent' is not assignable to parameter of type '{ streamFunction: StreamFn; }'.\n  Types of property 'streamFunction' are incompatible.\n    Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn'.\n      Types of parameters 'model' and 'model' are incompatible.\n        Type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Api>' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resol...'.\n          Types of property 'compat' are incompatible.\n            Type 'OpenAICompletionsCompat | MistralConversationsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.\n              Type 'MistralConversationsCompat' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.",
+      "line": 636
+    },
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2322,
+      "message": "Type 'AgentMessage[]' is not assignable to type 'readonly AgentMessage[]'.\n  Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n    Type 'AssistantMessage' is not assignable to type 'AgentMessage'.\n      Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage'.\n        Types of property 'diagnostics' are incompatible.\n          Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined'.\n            Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]'.\n              Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic'.\n                Types of property 'details' are incompatible.\n                  Type 'Record<string, unknown> | undefined' is not assignable to type 'JsonObject | undefined'.\n                    Type 'Record<string, unknown>' is not assignable to type 'JsonObject'.\n                      'string' index signatures are incompatible.\n                        Type 'unknown' is not assignable to type 'JsonValue'.",
+      "line": 712
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'declarationsEqual'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentSystemMessage'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'getCurrentTools'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'SystemMessage'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2305,
+      "message": "Module '\"@earendil-works/pi-ai\"' has no exported member 'TranscriptMessages'.",
+      "line": 4
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 18048,
+      "message": "'options.contextFiles' is possibly 'undefined'.",
+      "line": 242
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 18048,
+      "message": "'options.skills' is possibly 'undefined'.",
+      "line": 243
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 300
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2345,
+      "message": "Argument of type 'T' is not assignable to parameter of type '{ timestamp?: unknown; }'.\n  Type '{ role: string; }' has no properties in common with type '{ timestamp?: unknown; }'.",
+      "line": 304
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 339
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2345,
+      "message": "Argument of type '{}' is not assignable to parameter of type 'string'.",
+      "line": 344
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 387
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 388
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 392
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 7006,
+      "message": "Parameter 'tool' implicitly has an 'any' type.",
+      "line": 392
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2339,
+      "message": "Property 'sessionAffinityFormat' does not exist on type 'AnthropicMessagesCompat'.",
+      "line": 425
+    },
+    {
+      "file": "src/runs/shared/subagent-prompt-runtime.ts",
+      "code": 2339,
+      "message": "Property 'buildSessionProjection' does not exist on type 'ReadonlySessionManager'.",
+      "line": 719
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 446
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 459
+    },
+    {
+      "file": "src/shared/pruned-fork.ts",
+      "code": 7006,
+      "message": "Parameter 'block' implicitly has an 'any' type.",
+      "line": 460
+    },
+    {
+      "file": "src/slash/slash-commands.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.\n  Property 'queryTerminalColors' is missing in type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' but required in type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.",
+      "line": 825
+    },
+    {
+      "file": "src/slash/subagents-admin.ts",
+      "code": 2345,
+      "message": "Argument of type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' is not assignable to parameter of type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.\n  Property 'queryTerminalColors' is missing in type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI' but required in type 'import(\"/home/radu/node_modules/@earendil-works/pi-tui/dist/tui\", { with: { \"resolution-mode\": \"import\" } }).TUI'.",
+      "line": 220
+    },
+    {
+      "file": "src/watchdog/permission-arbiter.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 98
+    },
+    {
+      "file": "src/watchdog/permission-arbiter.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 121
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2339,
+      "message": "Property 'streamSimple' does not exist on type 'ModelRegistry'.",
+      "line": 280
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2322,
+      "message": "Type '(_id: any, rawParams: any) => Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type '((toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<any> | undefined) => Promise<AgentToolResult<any>>) | ((toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<...> | undefined) => Promise<...>)'.\n  Type '(_id: any, rawParams: any) => Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type '(toolCallId: string, params: unknown, signal?: AbortSignal | undefined, onUpdate?: AgentToolUpdateCallback<any> | undefined) => Promise<AgentToolResult<any>>'.\n    Type 'Promise<{ content: { type: string; text: string; }[]; details: {}; }>' is not assignable to type 'Promise<AgentToolResult<any>>'.\n      Type '{ content: { type: string; text: string; }[]; details: {}; }' is not assignable to type 'AgentToolResult<any>'.\n        Types of property 'content' are incompatible.\n          Type '{ type: string; text: string; }[]' is not assignable to type '(TextContent | ImageContent)[]'.\n            Type '{ type: string; text: string; }' is not assignable to type 'TextContent | ImageContent'.\n              Type '{ type: string; text: string; }' is not assignable to type 'TextContent'.\n                Types of property 'type' are incompatible.\n                  Type 'string' is not assignable to type '\"text\"'.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 7006,
+      "message": "Parameter '_id' implicitly has an 'any' type.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 7006,
+      "message": "Parameter 'rawParams' implicitly has an 'any' type.",
+      "line": 314
+    },
+    {
+      "file": "src/watchdog/review.ts",
+      "code": 2322,
+      "message": "Type '(messages: AgentMessage[]) => Message[]' is not assignable to type '(messages: AgentMessage[]) => Message[] | Promise<Message[]>'.\n  Types of parameters 'messages' and 'messages' are incompatible.\n    Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage[]'.\n      Type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n        Type 'SystemMessage' is not assignable to type 'AgentMessage'.\n          Type 'SystemMessage' is missing the following properties from type 'CustomMessage<unknown>': customType, display",
+      "line": 335
+    }
+  ],
+  "introduced": [],
+  "removed": [],
+  "changedFileDiagnostics": [
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2345,
+      "message": "Argument of type 'Agent' is not assignable to parameter of type '{ streamFunction: StreamFn; }'.\n  Types of property 'streamFunction' are incompatible.\n    Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).StreamFn'.\n      Types of parameters 'model' and 'model' are incompatible.\n        Type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Api>' is not assignable to type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).Model<import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resol...'.\n          Types of property 'compat' are incompatible.\n            Type 'OpenAICompletionsCompat | MistralConversationsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.\n              Type 'MistralConversationsCompat' is not assignable to type 'OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | undefined'.",
+      "line": 636
+    },
+    {
+      "file": "src/runs/shared/child-session.ts",
+      "code": 2322,
+      "message": "Type 'AgentMessage[]' is not assignable to type 'readonly AgentMessage[]'.\n  Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-agent-core/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AgentMessage'.\n    Type 'AssistantMessage' is not assignable to type 'AgentMessage'.\n      Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/types\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessage'.\n        Types of property 'diagnostics' are incompatible.\n          Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[] | undefined'.\n            Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic[]'.\n              Type 'import(\"/home/radu/.pi/agent/npm/node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic' is not assignable to type 'import(\"/home/radu/node_modules/@earendil-works/pi-ai/dist/utils/diagnostics\", { with: { \"resolution-mode\": \"import\" } }).AssistantMessageDiagnostic'.\n                Types of property 'details' are incompatible.\n                  Type 'Record<string, unknown> | undefined' is not assignable to type 'JsonObject | undefined'.\n                    Type 'Record<string, unknown>' is not assignable to type 'JsonObject'.\n                      'string' index signatures are incompatible.\n                        Type 'unknown' is not assignable to type 'JsonValue'.",
+      "line": 712
+    }
+  ]
+}
